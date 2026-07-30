@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Single admin account. Table supports one row; kept as a table (not env-only)
+// so the password can be rotated via the seed script without a code change.
+model Admin {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  nameHi    String?
+  slug      String    @unique
+  articles  Article[]
+  createdAt DateTime  @default(now())
+}
+
+model Article {
+  id        String    @id @default(cuid())
+  title     String
+
+  // Lets the admin change how a story reads on the homepage without
+  // touching the canonical article title.
+  homepageHeadline String?
+
+  slug      String    @unique
+  excerpt   String?
+  body      String    @db.Text // rich text HTML from the editor, can contain inline images
+
+  // Optional Hindi versions of the same fields, used by the EN/HI toggle.
+  // All nullable - if left blank the site just falls back to the English
+  // text, so filling these in is opt-in per article, not mandatory.
+  titleHi            String?
+  homepageHeadlineHi String?
+  excerptHi          String?
+  bodyHi             String? @db.Text
+
+  // Every field below is optional so an article can be text-only,
+  // text+image, text+video, or all of it together.
+  coverImageUrl String?
+  videoUrl      String? // YouTube/Vimeo link, stored as-is and converted to an embed at render time
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  tags String[] @default([])
+
+  isBreaking  Boolean   @default(false)
+  isFeatured  Boolean   @default(false)
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+
+  views Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([published, publishedAt])
+}
+
+// Singleton row (there's only ever one) holding editable site-wide text
+// - site name, tagline, About page copy, footer note - so it doesn't
+// have to be hardcoded in the templates.
+model SiteSettings {
+  id         String @id @default(cuid())
+  siteName   String @default("The Daily Wire")
+  tagline    String @default("Independent news, reported and edited daily.")
+  aboutText  String @default("") @db.Text
+  footerNote String @default("")
+}
+
+enum AdPlacement {
+  HEADER
+  HOMEPAGE_TOP
+  SIDEBAR
+  IN_ARTICLE
+  FOOTER
+}
+
+model Ad {
+  id        String      @id @default(cuid())
+  title     String // internal label only, not shown to visitors
+  imageUrl  String
+  linkUrl   String
+  placement AdPlacement
+  isActive  Boolean     @default(true)
+  startDate DateTime?
+  endDate   DateTime?
+  clicks    Int         @default(0)
+  createdAt DateTime    @default(now())
+
+  @@index([placement, isActive])
+}

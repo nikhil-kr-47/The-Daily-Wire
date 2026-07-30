@@ -1,0 +1,43 @@
+export const translations = {
+  en: {
+    search_placeholder: "Search articles…",
+    trending_now: "Trending now",
+    see_all: "See all",
+    latest: "Latest",
+    breaking: "Breaking",
+    advertisement: "Advertisement",
+    sections: "Sections",
+    more: "More",
+    search_link: "Search",
+    admin_link: "Admin",
+    no_articles: "No articles published yet.",
+    no_articles_sub: "Publish your first story from the admin panel.",
+    more_in: "More in",
+    results: "results",
+    result: "result",
+    no_results: "No articles matched your search.",
+    views: "views",
+  },
+  hi: {
+    search_placeholder: "लेख खोजें…",
+    trending_now: "अभी ट्रेंडिंग में",
+    see_all: "सभी देखें",
+    latest: "ताज़ा खबरें",
+    breaking: "ब्रेकिंग न्यूज़",
+    advertisement: "विज्ञापन",
+    sections: "श्रेणियाँ",
+    more: "अधिक",
+    search_link: "खोजें",
+    admin_link: "एडमिन",
+    no_articles: "अभी तक कोई लेख प्रकाशित नहीं हुआ।",
+    no_articles_sub: "एडमिन पैनल से अपनी पहली खबर प्रकाशित करें।",
+    more_in: "इसी श्रेणी में और",
+    results: "परिणाम",
+    result: "परिणाम",
+    no_results: "आपकी खोज से कोई लेख नहीं मिला।",
+    views: "बार देखा गया",
+  },
+} as const;
+
+export type Lang = keyof typeof translations;
+export type TranslationKey = keyof (typeof translations)["en"];
